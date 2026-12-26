@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Gestion des pins — Alain</title>
+<style>
+:root{--bg:#eef0f3;--surface:#fff;--surface2:#f4f5f7;--ink:#181b20;--muted:#5c6572;--line:#d6dae1;--accent:#7c3aed;--accent-ink:#fff;--accent-soft:#efe9fd;--danger:#c92a2a;--warn-bg:#fff4e0;--warn-line:#e8b64c;--warn-ink:#6b4a00;--radius:14px}
+@media(prefers-color-scheme:dark){:root{--bg:#121418;--surface:#1d2026;--surface2:#262a31;--ink:#f2f3f5;--muted:#a4abb6;--line:#343943;--accent:#a78bfa;--accent-ink:#1d1233;--accent-soft:#2c2145;--warn-bg:#33270e;--warn-ink:#ffd88a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:17px;line-height:1.45;padding-bottom:40px}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}
+header{background:#1c1f24;color:#f5f6f8;padding:20px 16px 16px}header h1{margin:0;font-size:clamp(28px,6vw,40px);text-transform:uppercase}header h1 span{color:#a78bfa}header p{margin:4px 0 0;color:#b9bfc9}
+.wrap{max-width:1080px;margin:0 auto;padding:16px}
+.banner{border:1.5px solid var(--warn-line);background:var(--warn-bg);color:var(--warn-ink);border-radius:var(--radius);padding:14px 16px;margin-bottom:16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}.stat{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);padding:12px 8px;text-align:center}.stat b{display:block;font-size:34px;line-height:1}.stat span{color:var(--muted);font-size:13px;font-weight:700;text-transform:uppercase}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:12px 18px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);font-weight:600}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.btn-danger{background:var(--danger);border-color:var(--danger);color:#fff}.btn[disabled]{opacity:.55}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.toolbar .btn{flex:1 1 150px}
+.search{display:flex;gap:10px;margin-bottom:12px}.search input{flex:1;min-height:52px;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--surface);min-width:0}
+.cats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.cat{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;font-weight:600;min-height:42px}.cat.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.card{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);overflow:hidden;text-align:left;padding:0;width:100%}
+.card img{width:100%;height:200px;object-fit:cover;display:block;background:var(--surface2)}
+.card .body{padding:14px}.card h3{margin:0 0 6px;font-size:19px}.card p{margin:0 0 8px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.badge{display:inline-block;background:var(--accent-soft);border-radius:999px;padding:3px 10px;font-size:14px;font-weight:700;margin:0 6px 6px 0}
+dialog{border:none;border-radius:18px;background:var(--surface);color:var(--ink);width:min(680px,calc(100vw - 24px));max-height:92vh;overflow:auto;padding:20px}
+dialog::backdrop{background:rgba(0,0,0,.55)}dialog h2{margin-top:0}
+label{display:block;font-weight:700;margin:14px 0 6px}input[type=text],input[type=number],input[type=date],textarea,select{width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface)}
+textarea{min-height:96px}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.row{grid-template-columns:1fr}}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:12px}.photo-box{border:1.5px dashed var(--line);border-radius:12px;padding:12px;text-align:center;background:var(--surface2)}.photo-box img{max-width:100%;max-height:220px;border-radius:10px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.actions .btn{flex:1 1 140px}
+.msg{border-radius:12px;padding:12px 14px;margin:14px 0;display:none}.msg.show{display:block}.msg.ok{background:#e2f2e7;color:#14532d}.msg.err{background:#fde8e8;color:#7f1d1d}.msg.info{background:var(--accent-soft)}
+.detail img.main{width:100%;max-height:380px;object-fit:contain;background:var(--surface2);border-radius:12px}
+.empty{background:var(--surface);border:1.5px dashed var(--line);border-radius:var(--radius);padding:28px;text-align:center;color:var(--muted)}
+section{margin-top:28px}.wish{background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;display:flex;gap:10px;align-items:center}.wish div{flex:1}
+small{color:var(--muted)}
+</style>
+</head>
+<body>
+<header><div class="wrap" style="padding:0"><h1>Gestion des <span>pins</span></h1><p>La collection d'Alain : photographier, identifier, classer et retrouver chaque pin.</p></div></header>
+<main class="wrap">
+<div id="banner" class="banner" hidden></div>
+<div class="stats">
+<div class="stat"><b id="stTotal">0</b><span>Pins</span></div>
+<div class="stat"><b id="stClasseurs">0</b><span>Classeurs</span></div>
+<div class="stat"><b id="stThemes">0</b><span>Thèmes</span></div>
+</div>
+<div class="toolbar">
+<button class="btn btn-primary" id="btnAdd">＋ Ajouter un pin</button>
+<button class="btn" id="btnWish">★ Liste de souhaits</button>
+<button class="btn" id="btnPdf">Exporter en PDF</button>
+<button class="btn" id="btnCsv">Exporter en CSV</button>
+</div>
+<div class="search"><input id="q" type="text" placeholder="Rechercher : voitures, Disney, JO…" aria-label="Rechercher un pin"></div>
+<div class="cats" id="cats"></div>
+<div id="msg" class="msg"></div>
+<div id="grid" class="grid"></div>
+<div id="empty" class="empty" hidden>Aucun pin pour l'instant. Appuyez sur « Ajouter un pin » et photographiez le premier.</div>
+<section><h2>Classeurs</h2><div id="classeurs" class="cats"></div>
+<div class="search"><input id="newClasseur" type="text" maxlength="30" placeholder="Nom du prochain classeur (optionnel)"><button class="btn" id="btnClasseur">Créer le classeur suivant</button></div>
+<small>Les classeurs sont identifiés par une lettre (A, B, C…). Cliquez sur un classeur pour le renommer.</small></section>
+<section><h2>Liste de souhaits</h2><div id="wishes"></div></section>
+</main>
+
+<dialog id="dlgForm">
+<h2 id="formTitle">Ajouter un pin</h2>
+<div class="photos">
+<div class="photo-box"><strong>Photo recto</strong><div id="prevRecto"></div><label class="btn" style="margin-top:10px">Prendre / choisir<input id="fileRecto" type="file" accept="image/*" capture="environment" hidden></label></div>
+<div class="photo-box"><strong>Photo verso (optionnel)</strong><div id="prevVerso"></div><label class="btn" style="margin-top:10px">Prendre / choisir<input id="fileVerso" type="file" accept="image/*" capture="environment" hidden></label></div>
+</div>
+<button class="btn btn-primary" id="btnAnalyse" style="width:100%;margin-top:14px">Analyser avec l'IA</button>
+<div id="formMsg" class="msg"></div>
+<label>Titre</label><input id="fTitre" type="text">
+<label>Descriptif détaillé</label><textarea id="fDescriptif"></textarea>
+<label>Historique</label><textarea id="fHistorique"></textarea>
+<div class="row"><div><label>Thème</label><input id="fTheme" type="text" placeholder="Voitures, Sport, Disney…"></div>
+<div><label>Mots-clés (séparés par des virgules)</label><input id="fMots" type="text"></div></div>
+<div class="row"><div><label>Année</label><input id="fAnnee" type="text"></div>
+<div><label>Événement d'origine</label><input id="fEvenement" type="text"></div></div>
+<div class="row"><div><label>Valeur estimée</label><input id="fValeur" type="text"></div>
+<div><label>Rareté estimée</label><input id="fRarete" type="text"></div></div>
+<div class="row"><div><label>Classeur (lettre)</label><select id="fClasseur"></select></div>
+<div><label>Page</label><input id="fPage" type="number" min="1" value="1"></div></div>
+<label>État</label><select id="fEtat"><option>Parfait</option><option>Bon état</option><option>Usé</option><option>Attache cassée</option><option>À vérifier</option></select>
+<div class="row"><div><label>Date d'acquisition</label><input id="fAcqDate" type="date"></div>
+<div><label>Lieu d'acquisition</label><input id="fAcqLieu" type="text"></div></div>
+<div class="row"><div><label>Prix payé</label><input id="fAcqPrix" type="text"></div>
+<div><label>Échange avec qui</label><input id="fAcqEchange" type="text"></div></div>
+<div class="actions"><button class="btn" id="btnCancel">Annuler</button><button class="btn btn-primary" id="btnSave">Enregistrer le pin</button></div>
+</dialog>
+
+<dialog id="dlgDetail" class="detail"><div id="detailBody"></div>
+<div class="actions"><button class="btn" id="btnCloseDetail">Fermer</button><button class="btn" id="btnEdit">Modifier</button><button class="btn btn-danger" id="btnDelete">Supprimer</button></div></dialog>
+
+<dialog id="dlgWish"><h2>Ajouter un souhait</h2>
+<label>Pin recherché</label><input id="wTitre" type="text">
+<label>Description</label><textarea id="wDesc"></textarea>
+<label>Thème</label><input id="wTheme" type="text">
+<div class="actions"><button class="btn" id="btnWishCancel">Annuler</button><button class="btn btn-primary" id="btnWishSave">Ajouter</button></div></dialog>
+
+<script>
+"use strict";
+/* ============================================================
+   À REMPLACER par David, depuis son écran Supabase :
+   1. SUPABASE_URL : l'URL du projet (Project Settings > API,
+      ou bouton « Connect » en haut du projet).
+   2. SUPABASE_ANON_KEY : la clé « publishable » (sb_publishable_…)
+      ou « anon public ». Jamais la clé secret / service_role.
+   ============================================================ */
+const SUPABASE_URL = "https://ectxtdsckslkwcnyahzx.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_NHcqmclJq1VkjnAVeZilag_eLkzkzQm";
+const FONCTION_ANALYSE = "analyser-pin";
+/* ============================================================ */
+
+const CONFIGURE = SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.includes("À REMPLACER");
+let pins=[], classeurs=[], souhaits=[], filtreCat="", pinEnCours=null, photoRecto="", photoVerso="";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+function message(txt,type="info"){const m=$("msg");m.textContent=txt;m.className="msg show "+type;setTimeout(()=>m.classList.remove("show"),6000);}
+function formMessage(txt,type="info"){const m=$("formMsg");m.textContent=txt;m.className="msg show "+type;}
+function headers(extra={}){return{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+SUPABASE_ANON_KEY,"Content-Type":"application/json",...extra};}
+async function api(table,suffix="",options={}){
+  const r=await fetch(SUPABASE_URL.replace(/\/+$/,"")+"/rest/v1/"+table+suffix,{...options,headers:headers(options.headers||{})});
+  if(!r.ok)throw new Error("Supabase "+r.status+" : "+(await r.text()).slice(0,200));
+  const t=await r.text();return t?JSON.parse(t):null;
+}
+async function charger(){
+  if(!CONFIGURE){$("banner").hidden=false;$("banner").innerHTML="<strong>Application pas encore branchée.</strong> Collez l'URL du projet Supabase et la clé publishable en haut du fichier index.html (voir le guide de mise en ligne).";rendre();return;}
+  try{
+    [pins,classeurs,souhaits]=await Promise.all([
+      api("pins_alain","?select=*&order=created_at.desc"),
+      api("classeurs_alain","?select=*&order=lettre.asc"),
+      api("souhaits_alain","?select=*&order=created_at.desc")]);
+    if(!classeurs.length){await api("classeurs_alain","",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({lettre:"A",nom:""})});classeurs=[{lettre:"A",nom:""}];}
+  }catch(e){$("banner").hidden=false;$("banner").textContent="Impossible de lire la base : "+e.message;}
+  rendre();
+}
+function categories(){
+  const map=new Map();
+  for(const p of pins){for(const c of [p.theme,...String(p.mots_cles||"").split(",")]){const k=String(c||"").trim();if(k)map.set(k,(map.get(k)||0)+1);}}
+  return [...map.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],"fr"));
+}
+function pinsFiltres(){
+  const q=norm($("q").value.trim());
+  return pins.filter(p=>{
+    if(filtreCat && ![p.theme,...String(p.mots_cles||"").split(",")].map(x=>norm(String(x||"").trim())).includes(norm(filtreCat)))return false;
+    if(!q)return true;
+    return norm([p.titre,p.descriptif,p.historique,p.theme,p.mots_cles,p.annee,p.evenement,"classeur "+p.classeur,"page "+p.page].join(" ")).includes(q);
+  });
+}
+function rendre(){
+  const cats=categories();
+  $("stTotal").textContent=pins.length;$("stClasseurs").textContent=classeurs.length;
+  $("stThemes").textContent=new Set(pins.map(p=>norm(p.theme)).filter(Boolean)).size;
+  $("cats").innerHTML=cats.map(([c,n])=>`<button class="cat ${norm(c)===norm(filtreCat)?"on":""}" data-cat="${esc(c)}">${esc(c)} (${n})</button>`).join("");
+  document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{filtreCat=norm(b.dataset.cat)===norm(filtreCat)?"":b.dataset.cat;rendre();});
+  const liste=pinsFiltres();
+  $("empty").hidden=liste.length>0;
+  $("grid").innerHTML=liste.map(p=>`<button class="card" data-pin="${esc(p.id)}">${p.photo?`<img src="${p.photo}" alt="">`:""}<div class="body"><h3>${esc(p.titre||"Pin sans titre")}</h3><p>${esc(p.descriptif||"")}</p><span class="badge">Classeur ${esc(p.classeur||"?")} · page ${esc(p.page??"?")}</span>${p.theme?`<span class="badge">${esc(p.theme)}</span>`:""}${p.annee?`<span class="badge">${esc(p.annee)}</span>`:""}</div></button>`).join("");
+  document.querySelectorAll("[data-pin]").forEach(b=>b.onclick=()=>ouvrirDetail(b.dataset.pin));
+  $("classeurs").innerHTML=classeurs.map(c=>{const n=pins.filter(p=>p.classeur===c.lettre).length;return `<button class="cat" data-classeur="${esc(c.lettre)}">Classeur ${esc(c.lettre)}${c.nom?" — "+esc(c.nom):""} (${n})</button>`;}).join("");
+  document.querySelectorAll("[data-classeur]").forEach(b=>b.onclick=()=>renommerClasseur(b.dataset.classeur));
+  $("wishes").innerHTML=souhaits.length?souhaits.map(w=>`<div class="wish"><div><strong>${esc(w.titre)}</strong>${w.theme?` <span class="badge">${esc(w.theme)}</span>`:""}<br><small>${esc(w.description||"")}</small></div><button class="btn" data-wish-del="${esc(w.id)}">Retirer</button></div>`).join(""):'<p><small>Aucun souhait pour l\'instant.</small></p>';
+  document.querySelectorAll("[data-wish-del]").forEach(b=>b.onclick=async()=>{await api("souhaits_alain","?id=eq."+encodeURIComponent(b.dataset.wishDel),{method:"DELETE"});charger();});
+}
+async function renommerClasseur(lettre){
+  const actuel=classeurs.find(c=>c.lettre===lettre);
+  const nom=prompt("Nom du classeur "+lettre+" (laisser vide pour aucun nom) :",actuel?.nom||"");
+  if(nom===null)return;
+  await api("classeurs_alain","?lettre=eq."+encodeURIComponent(lettre),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({nom:nom.trim()})});
+  charger();
+}
+$("btnClasseur").onclick=async()=>{
+  const suivante=[..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].find(l=>!classeurs.some(c=>c.lettre===l));
+  if(!suivante){message("Tous les classeurs de A à Z existent déjà.","err");return;}
+  await api("classeurs_alain","",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({lettre:suivante,nom:$("newClasseur").value.trim()})});
+  $("newClasseur").value="";message("Classeur "+suivante+" créé.","ok");charger();
+};
+$("q").addEventListener("input",rendre);
+
+function lirePhoto(file,max=1100){
+  return new Promise((resolve,reject)=>{
+    const img=new Image();const url=URL.createObjectURL(file);
+    img.onload=()=>{const r=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement("canvas");
+      c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+      resolve(c.toDataURL("image/jpeg",0.82));};
+    img.onerror=reject;img.src=url;
+  });
+}
+function brancherPhoto(inputId,prevId,setter){
+  $(inputId).addEventListener("change",async e=>{
+    const f=e.target.files[0];if(!f)return;
+    const data=await lirePhoto(f);setter(data);
+    $(prevId).innerHTML=`<img src="${data}" alt="Aperçu">`;
+  });
+}
+brancherPhoto("fileRecto","prevRecto",d=>photoRecto=d);
+brancherPhoto("fileVerso","prevVerso",d=>photoVerso=d);
+
+function remplirClasseurs(sel){
+  $("fClasseur").innerHTML=classeurs.map(c=>`<option value="${esc(c.lettre)}">Classeur ${esc(c.lettre)}${c.nom?" — "+esc(c.nom):""}</option>`).join("");
+  if(sel)$("fClasseur").value=sel;
+}
+function ouvrirFormulaire(pin=null){
+  pinEnCours=pin;photoRecto=pin?.photo||"";photoVerso=pin?.photo_verso||"";
+  $("formTitle").textContent=pin?"Modifier le pin":"Ajouter un pin";
+  $("prevRecto").innerHTML=photoRecto?`<img src="${photoRecto}" alt="">`:"";
+  $("prevVerso").innerHTML=photoVerso?`<img src="${photoVerso}" alt="">`:"";
+  $("fTitre").value=pin?.titre||"";$("fDescriptif").value=pin?.descriptif||"";$("fHistorique").value=pin?.historique||"";
+  $("fTheme").value=pin?.theme||"";$("fMots").value=pin?.mots_cles||"";$("fAnnee").value=pin?.annee||"";
+  $("fEvenement").value=pin?.evenement||"";$("fValeur").value=pin?.valeur||"";$("fRarete").value=pin?.rarete||"";
+  remplirClasseurs(pin?.classeur||classeurs[0]?.lettre);
+  $("fPage").value=pin?.page||1;$("fEtat").value=pin?.etat||"Parfait";
+  $("fAcqDate").value=pin?.acquisition_date||"";$("fAcqLieu").value=pin?.acquisition_lieu||"";
+  $("fAcqPrix").value=pin?.acquisition_prix||"";$("fAcqEchange").value=pin?.acquisition_echange||"";
+  $("formMsg").className="msg";
+  $("dlgForm").showModal();
+}
+$("btnAdd").onclick=()=>ouvrirFormulaire();
+$("btnCancel").onclick=()=>$("dlgForm").close();
+
+$("btnAnalyse").onclick=async()=>{
+  if(!photoRecto){formMessage("Photographiez d'abord le recto du pin.","err");return;}
+  if(!CONFIGURE){formMessage("Application pas encore branchée à Supabase (voir le guide).","err");return;}
+  const btn=$("btnAnalyse");btn.disabled=true;btn.textContent="Analyse en cours…";
+  try{
+    const r=await fetch(SUPABASE_URL.replace(/\/+$/,"")+"/functions/v1/"+FONCTION_ANALYSE,{
+      method:"POST",headers:headers(),body:JSON.stringify({photo:photoRecto,photo_verso:photoVerso||null})});
+    const j=await r.json();
+    if(!r.ok||j.error)throw new Error(j.error||("fonction "+r.status));
+    $("fTitre").value=j.titre||"";$("fDescriptif").value=j.descriptif||"";$("fHistorique").value=j.historique||"";
+    $("fTheme").value=j.theme||"";$("fMots").value=Array.isArray(j.mots_cles)?j.mots_cles.join(", "):(j.mots_cles||"");
+    $("fAnnee").value=j.annee||"";$("fEvenement").value=j.evenement||"";
+    $("fValeur").value=j.valeur||"";$("fRarete").value=j.rarete||"";
+    const doublon=chercherDoublon(j.titre,j.mots_cles);
+    formMessage(doublon?`Analyse terminée. Attention, doublon possible : « ${doublon.titre} » est déjà au classeur ${doublon.classeur}, page ${doublon.page}.`:"Analyse terminée. Vérifiez et corrigez avant d'enregistrer.",doublon?"err":"ok");
+  }catch(e){formMessage("Analyse impossible : "+e.message+". Vous pouvez remplir la fiche à la main.","err");}
+  btn.disabled=false;btn.textContent="Analyser avec l'IA";
+};
+function chercherDoublon(titre,mots){
+  const t=norm(titre);if(!t)return null;
+  const cles=new Set((Array.isArray(mots)?mots:String(mots||"").split(",")).map(x=>norm(String(x).trim())).filter(Boolean));
+  return pins.find(p=>p.id!==pinEnCours?.id&&(norm(p.titre)===t||(cles.size&&String(p.mots_cles||"").split(",").filter(x=>cles.has(norm(x.trim()))).length>=3)))||null;
+}
+$("btnSave").onclick=async()=>{
+  const pin={
+    id:pinEnCours?.id||("pin-"+Date.now()+"-"+Math.random().toString(36).slice(2,8)),
+    titre:$("fTitre").value.trim(),descriptif:$("fDescriptif").value.trim(),historique:$("fHistorique").value.trim(),
+    theme:$("fTheme").value.trim(),mots_cles:$("fMots").value.trim(),annee:$("fAnnee").value.trim(),
+    evenement:$("fEvenement").value.trim(),valeur:$("fValeur").value.trim(),rarete:$("fRarete").value.trim(),
+    classeur:$("fClasseur").value,page:parseInt($("fPage").value,10)||1,etat:$("fEtat").value,
+    acquisition_date:$("fAcqDate").value||null,acquisition_lieu:$("fAcqLieu").value.trim(),
+    acquisition_prix:$("fAcqPrix").value.trim(),acquisition_echange:$("fAcqEchange").value.trim(),
+    photo:photoRecto||null,photo_verso:photoVerso||null};
+  if(!pin.titre){formMessage("Donnez au moins un titre au pin.","err");return;}
+  try{
+    if(pinEnCours)await api("pins_alain","?id=eq."+encodeURIComponent(pin.id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(pin)});
+    else await api("pins_alain","",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify(pin)});
+    $("dlgForm").close();message("Pin enregistré : classeur "+pin.classeur+", page "+pin.page+".","ok");charger();
+  }catch(e){formMessage("Enregistrement impossible : "+e.message,"err");}
+};
+
+let detailId=null;
+function ouvrirDetail(id){
+  const p=pins.find(x=>x.id===id);if(!p)return;detailId=id;
+  const ligne=(k,v)=>v?`<p><strong>${k} :</strong> ${esc(v)}</p>`:"";
+  $("detailBody").innerHTML=`<h2>${esc(p.titre||"Pin sans titre")}</h2>
+  ${p.photo?`<img class="main" src="${p.photo}" alt="">`:""}
+  ${p.photo_verso?`<img class="main" src="${p.photo_verso}" alt="Verso" style="margin-top:10px">`:""}
+  <p><span class="badge">Classeur ${esc(p.classeur||"?")} · page ${esc(p.page??"?")}</span>${p.theme?`<span class="badge">${esc(p.theme)}</span>`:""}</p>
+  ${ligne("Descriptif",p.descriptif)}${ligne("Historique",p.historique)}${ligne("Mots-clés",p.mots_cles)}
+  ${ligne("Année",p.annee)}${ligne("Événement",p.evenement)}${ligne("Valeur estimée",p.valeur)}
+  ${ligne("Rareté estimée",p.rarete)}${ligne("État",p.etat)}
+  ${ligne("Acquis le",p.acquisition_date)}${ligne("Lieu d'acquisition",p.acquisition_lieu)}
+  ${ligne("Prix payé",p.acquisition_prix)}${ligne("Échange avec",p.acquisition_echange)}`;
+  $("dlgDetail").showModal();
+}
+$("btnCloseDetail").onclick=()=>$("dlgDetail").close();
+$("btnEdit").onclick=()=>{const p=pins.find(x=>x.id===detailId);$("dlgDetail").close();ouvrirFormulaire(p);};
+$("btnDelete").onclick=async()=>{
+  const p=pins.find(x=>x.id===detailId);
+  if(!confirm("Supprimer définitivement « "+(p?.titre||"ce pin")+" » ?"))return;
+  await api("pins_alain","?id=eq."+encodeURIComponent(detailId),{method:"DELETE"});
+  $("dlgDetail").close();message("Pin supprimé.","ok");charger();
+};
+
+$("btnWish").onclick=()=>$("dlgWish").showModal();
+$("btnWishCancel").onclick=()=>$("dlgWish").close();
+$("btnWishSave").onclick=async()=>{
+  const titre=$("wTitre").value.trim();if(!titre)return;
+  await api("souhaits_alain","",{method:"POST",headers:{Prefer:"return=minimal"},
+    body:JSON.stringify({id:"souhait-"+Date.now(),titre,description:$("wDesc").value.trim(),theme:$("wTheme").value.trim()})});
+  $("wTitre").value=$("wDesc").value=$("wTheme").value="";
+  $("dlgWish").close();message("Souhait ajouté.","ok");charger();
+};
+
+async function partagerOuTelecharger(blob,nom){
+  const fichier=new File([blob],nom,{type:blob.type});
+  if(navigator.canShare&&navigator.canShare({files:[fichier]})){
+    try{await navigator.share({files:[fichier],title:nom});message("Fichier prêt à partager : "+nom,"ok");return;}
+    catch(e){if(e.name==="AbortError")return;}
+  }
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nom;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  message("Fichier téléchargé : "+nom,"ok");
+}
+$("btnCsv").onclick=()=>{
+  const cols=["titre","theme","mots_cles","annee","evenement","valeur","rarete","classeur","page","etat","descriptif","historique","acquisition_date","acquisition_lieu","acquisition_prix","acquisition_echange"];
+  const cell=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+  const csv="\ufeff"+cols.join(";")+"\n"+pins.map(p=>cols.map(c=>cell(p[c])).join(";")).join("\n");
+  partagerOuTelecharger(new Blob([csv],{type:"text/csv;charset=utf-8"}),"collection-de-pins.csv");
+};
+$("btnPdf").onclick=()=>{
+  const lignes=["Collection de pins — "+pins.length+" pin(s)",""];
+  for(const p of pins){
+    lignes.push(p.titre||"Pin sans titre");
+    lignes.push("Classeur "+(p.classeur||"?")+" - page "+(p.page??"?")+(p.theme?" - "+p.theme:"")+(p.annee?" - "+p.annee:""));
+    if(p.descriptif)lignes.push(p.descriptif);
+    if(p.historique)lignes.push(p.historique);
+    if(p.valeur||p.rarete)lignes.push("Valeur : "+(p.valeur||"-")+" | Rarete : "+(p.rarete||"-"));
+    lignes.push("");
+  }
+  partagerOuTelecharger(new Blob([pdfTexte(lignes)],{type:"application/pdf"}),"collection-de-pins.pdf");
+};
+function pdfTexte(lignes){
+  const propre=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\x20-\x7e]/g," ").replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)");
+  const coupe=[];for(const l of lignes){let reste=propre(l);if(!reste){coupe.push("");continue;}while(reste.length>95){let i=reste.lastIndexOf(" ",95);if(i<40)i=95;coupe.push(reste.slice(0,i));reste=reste.slice(i).trim();}coupe.push(reste);}
+  const pages=[];for(let i=0;i<coupe.length;i+=46)pages.push(coupe.slice(i,i+46));
+  if(!pages.length)pages.push(["Collection de pins"]);
+  let objets=["<< /Type /Catalog /Pages 2 0 R >>"];
+  const kids=pages.map((_,i)=>(4+i*2)+" 0 R").join(" ");
+  objets.push("<< /Type /Pages /Kids ["+kids+"] /Count "+pages.length+" >>");
+  objets.push("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>");
+  pages.forEach((page,i)=>{
+    const contenu="BT /F1 11 Tf 48 792 Td 15 TL "+page.map(l=>"("+l+") Tj T*").join(" ")+" ET";
+    objets.push("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents "+(5+i*2)+" 0 R >>");
+    objets.push("<< /Length "+contenu.length+" >>\nstream\n"+contenu+"\nendstream");
+  });
+  let pdf="%PDF-1.4\n";const offsets=[];
+  objets.forEach((o,i)=>{offsets.push(pdf.length);pdf+=(i+1)+" 0 obj\n"+o+"\nendobj\n";});
+  const xref=pdf.length;
+  pdf+="xref\n0 "+(objets.length+1)+"\n0000000000 65535 f \n";
+  for(const off of offsets)pdf+=String(off).padStart(10,"0")+" 00000 n \n";
+  pdf+="trailer\n<< /Size "+(objets.length+1)+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF";
+  return pdf;
+}
+charger();
+setInterval(()=>{if(CONFIGURE&&!document.querySelector("dialog[open]"))charger();},30000);
+</script>
+</body>
+</html>
